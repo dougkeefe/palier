@@ -106,7 +106,7 @@ Task states: `[ ]` not started · `[~]` in flight · `[x]` done and verified · 
 | `dougkeefe/pull-requests-next-steps` | **`msw` 3**, rebuilt here in place of Dependabot's #109: `onUnhandledRequest` is `onUnhandledFrame` (D273). **The monthly item-statistics PR never gets CI**, recorded and not yet fixed (D274). **The fast lane back under its budget**: `tsc`'s check cache kept between runs, one Vitest worker per core on CI (D275). | 1 November 2026 |
 | `dougkeefe/pr-integration-plan` | **Dependabot's minor-and-patch group (#116), rebuilt locally**: the same 16 bumps, with a lockfile that holds one `@types/node`, 22.20.5, where #116's held 26.6.6 too (D276). | 12 November 2026 |
 | `dougkeefe/6jrj8` | **Dependabot alerts #28 and #29**: `minimatch` 10.2.6 and `basic-ftp` 6.2.3, dev-only, closed D155's way: `typescript-eslint` 8.73.0, the `basic-ftp` override raised to ^6.2.4, and Stryker's `minimatch` overridden to ^11.0.1 (D277). | 18 November 2026 |
-| `dougkeefe/wkhs5` | **The four open PRs cleared.** Dependabot's group #125 rebuilt locally with #121's `jsdom` 31 folded in: one `@types/node`, 22.20.7, where #125's lockfile held 26.6.11 too (D278). **`postgres` 4**, #120, taken after a run against a real Postgres, which no CI lane has (D279). #126, December's item statistics, reopened for CI (D274) and merged. | 8 December 2026 |
+| `dougkeefe/github-prs-review` | **The four open PRs cleared.** Dependabot's group #125 rebuilt locally with #121's `jsdom` 31 folded in: one `@types/node`, 22.20.7, where #125's lockfile held 26.6.11 too (D278). **`postgres` 4**, #120, taken after a run against a real Postgres, which no CI lane has (D279). #126, December's item statistics, reopened for CI (D274) and merged. | 8 December 2026 |
 
 *(Merged rows are removed: this table tracks current work, and the session log is the permanent record. The rows
 removed up to 24 October 2026, the last of them the reading articles (#100), are listed in
@@ -916,7 +916,7 @@ The human reviewed the cards and asked for each of these.
 
 Newest first. One entry per session that changed something. Never edit an older entry.
 
-### 8 December 2026 — `dougkeefe/wkhs5` (the four open PRs cleared: #125 and #121 rebuilt, `postgres` 4 checked on a real Postgres, #126 merged; D278, D279)
+### 8 December 2026 — `dougkeefe/github-prs-review` (the four open PRs cleared: #125 and #121 rebuilt, `postgres` 4 checked on a real Postgres, #126 merged; D278, D279)
 
 Not *Next, decided*, which is unchanged (D206). The human asked for the open PRs to be merged or closed.
 - **#126** (December's item statistics) had never run `verify` (D274). It was closed and reopened from the human's
