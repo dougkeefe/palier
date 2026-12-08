@@ -1,6 +1,6 @@
 # Palier: Progress
 
-**Last updated:** 18 November 2026 (Dependabot alerts #28 and #29, `minimatch` and `basic-ftp`, closed D155's way, D277; Dependabot's #116 rebuilt locally, D276; next, D206's bank budget)
+**Last updated:** 8 December 2026 (the four open PRs cleared: Dependabot's #125 rebuilt with #121's `jsdom` 31, D278; `postgres` 4 from #120 after a real-Postgres check, D279; #126 merged; next, D206's bank budget)
 **Current phase:** **1.0 is reached** (24 October 2026, D253): the human passed Gate O and Gate M and read bank v4 with no
 disagreement, so Phases 6 and 7 are complete. After 1.0, reading's library articles are built (D254), and D206's bank
 budget is next. Phase 3's product pilot still runs (Gate E, D97), and Phase 8, the English mirror, is the plan's next
@@ -852,9 +852,100 @@ The human reviewed the cards and asked for each of these.
 - **Revisit when** a Stryker release depends on `minimatch` ≥ 11.0.1, or `@lhci/cli` moves to `proxy-agent` 8, whose
   `get-uri` 8 asks for `basic-ftp` ^6.2.4 itself. Either override can then go.
 
+### D278 — Dependabot's #125 is rebuilt locally again, with #121's `jsdom` 31 folded in: its lockfile brought back `@types/node` 26
+**Date:** 8 December 2026 · **Status:** accepted. Applies D246's "Dependabot's group is rebuilt locally" a third time
+
+- **#125 (19 minor and patch updates) passed every lane on its `pull_request` run, but its lockfile held
+  `@types/node` 26.6.11** beside 22.20.7, as #90's and #116's did (D246, D276). The rebuild takes #125's three
+  `package.json` files unchanged and starts from `main`'s lockfile, installed with pnpm 10.13.1.
+- **`pnpm dedupe` then took the tree to one `@types/node`, 22.20.7.** The install alone left `apps/web`'s `^22` at
+  22.20.5, beside the root's pin. The dedupe also dropped older duplicate copies of `semver`, `magic-string`,
+  `@babel/runtime`, `ignore`, `is-core-module` and `source-map-js` in favour of versions already in the graph. It added
+  no package.
+- **#121's `jsdom` 30.1.3 → 31.0.1 is folded in**, in `apps/web` and `@palier/ui` together, since D268 keeps them on
+  the same version. It is a major, read, not merged on green:
+  - its breaking change is the canvas backend, now `@napi-rs/canvas`, and no code calls `getContext`, `toDataURL` or
+    `toBlob`;
+  - its engines are `^22.22.2 || ^24.15.0 || >=26`, and `.nvmrc` is 22.23.3.
+- **Read for this group:**
+  - `@electric-sql/pglite` 0.5 → 0.6 is a 0.x minor whose one change is PostgreSQL 19.0, from 18.3. The integration and
+    hermetic lanes now run a newer Postgres than production's. D279's check ran the same contracts on a real Postgres 17.
+  - `next-intl` 4.15 and 4.16 are fixes and speed-ups in matching pathnames and in the extractor, which the app does not use.
+  - `dependency-cruiser` 18.9 adds Babel 8 extraction.
+  - `eslint-plugin-boundaries` 7.4.5 adds a package and changes no rule.
+  - `vite` 8.4.0 stays a pinned root devDependency (D246).
+- **The `push` runs of #125 and #121 failed the fast lane over its 120 s budget, with their `pull_request` runs
+  green.** That is D275's and D276's known cost of a lockfile change, which misses every Turborepo task, not a
+  regression.
+- **Dependabot's #125 and #121 are closed as superseded** by this branch's pull request.
+
+### D279 — postgres.js 4 is taken after a run against a real Postgres, since no CI lane runs it
+**Date:** 8 December 2026 · **Status:** accepted (the human's choice: take it now, verified). Extends D273's "a major is read, not merged on green"
+
+- **#120 (`postgres` 3.4.9 → 4.1.1) was green, and green said nothing.** postgres.js is production's driver in four
+  places: `db.ts`'s connection, `migrate.ts`'s `applyWithPostgres` at deploy, and the retention and item-statistics
+  jobs. Every lane runs PGlite in its place. v4 rewrites everything below the public API.
+- **Read against this repo, from the upstream 4.0.0 notes**, which Dependabot cut short:
+  - **The server now types every parameter (`infer: false`)**, and a `Date` is no longer typed `timestamptz` by the
+    client. Nothing here sends a `Date`: the schema's instants are `mode: "string"`, and the retention rules pass ISO
+    strings cast `$1::timestamptz`.
+  - `sql.array()` is removed, and nothing calls it. The ESM-only build is fine: every import is
+    `await import("postgres")`.
+  - A transaction the server rolled back now rejects, where v3 took it as a commit.
+  - A `BEGIN` outside `sql.begin` is refused. Drizzle's migrator runs in `sql.begin` on `max: 1`.
+  - drizzle-orm 0.45.4 still sets `client.options.parsers` and `serializers`, and its peer range is `postgres >=3`.
+- **The check:** a throwaway Postgres 17.12 (Homebrew, a cluster under `.context/`, removed afterwards), and a
+  throwaway, uncommitted Vitest file that builds the client exactly as `db.ts` does. It runs:
+  - `syncRepositoryContract` and `telemetryRepositoryContract`;
+  - synthetic telemetry posted through `createTelemetryApi` and read back by `readEventsWithPostgres`;
+  - `runRetention` over `queryWithPostgres`, deleting;
+  - the migrator, applied by `applyWithPostgres`.
+
+  It passed 21 of 21 on 3.4.9 and again on 4.1.1. On both, `db:migrate` applied, then ran again as a no-op, and
+  `item-statistics` and `retention --dry-run` gave the same report. 4.1.1 migrating the database 3.4.9 had built
+  is a no-op too.
+- **TLS:** `?sslmode=require` against a server without TLS is refused by both versions, by 4.1.1 with
+  `SSL_NOT_SUPPORTED` where 3.4.9 gave `ECONNRESET`. Production's URL requires TLS and Neon serves it. v4 also reads
+  `PGSSLMODE`, which no deployment sets (`docs/deploy.md`).
+- **The first run against Neon is the production deploy's migrate step**, then `/api/health`, which reports whether
+  the database answers. `docs/deploy.md`'s rollback applies.
+- **Not taken:** 4.2.0 and 4.3.0, released after #120 (4.3.0 today). Dependabot proposes them as minors in the group.
+- **Revisit when** a lane runs a real Postgres service: the next postgres.js major could then merge on green.
+
 ## Session log
 
 Newest first. One entry per session that changed something. Never edit an older entry.
+
+### 8 December 2026 — `dougkeefe/wkhs5` (the four open PRs cleared: #125 and #121 rebuilt, `postgres` 4 checked on a real Postgres, #126 merged; D278, D279)
+
+Not *Next, decided*, which is unchanged (D206). The human asked for the open PRs to be merged or closed.
+- **#126** (December's item statistics) had never run `verify` (D274). It was closed and reopened from the human's
+  account, and merged once green. It retires nothing: only `generatedAt` changed. **`events: 0` for a second month
+  after 1.0**, November's and December's, is more evidence for D274's note that nothing may reach the telemetry
+  table. It is not checked here.
+- **#125, #121 and #120** are rebuilt on this branch and closed as superseded: the group and `jsdom` 31 (D278), and
+  `postgres` 4.1.1 (D279), each in its own commit.
+- **Dependencies:** #125's bumps in the root `package.json`, `apps/web` and `packages/testing`; `jsdom` 31.0.1 in
+  `apps/web` and `packages/ui`; `postgres` 4.1.1 in `apps/web`. The lockfile is regenerated with pnpm 10.13.1 from
+  `main`'s, then deduped.
+- **Docs:** D278, D279; *In flight*. The rotation moved D268 and D269 to `deviations-D200-D299.md`, and the oldest
+  session entry to `sessions-2026-10.md`.
+
+**Verified:**
+- The lockfile holds `@types/node` 22.20.7 alone, `jsdom` 31.0.1, `postgres` 4.1.1, `vite` 8.4.0, `minimatch` 3.1.5
+  and 11.0.8 and `basic-ftp` 6.2.6 (D277). The `postgres` commit moves only the `postgres` lines.
+- D279's real-Postgres run: 21 of 21 on postgres.js 3.4.9 and 21 of 21 on 4.1.1, against Postgres 17.12, with
+  `db:migrate` twice, `item-statistics` and `retention --dry-run` alike on both.
+- The first local `pnpm verify` failed one test of 4,849: `committed-bank.test.ts` at 6.7 s against its 5 s, while
+  Homebrew built Postgres beside it, which D275 foresaw on this machine. Alone, it passed 7 of 7.
+- `pnpm verify` exit 0, rerun with `postgres` 4.1.1: check-types, lint and boundaries clean; `pnpm test` passed 329
+  files, 4,849 tests (8 todo). `pnpm audit --prod --audit-level=high`, CI's gate, exit 0.
+- **Found, not fixed:** the full `pnpm audit` lists new dev-only advisories, on `main` too at the same versions:
+  `cross-spawn` 7.0.6 under Stryker's `execa` (one critical, two high), `minimatch` 11.0.8 under Stryker (low, alert
+  #30, past D277's override), and `glob` 7.2.3 under `@lhci/cli`'s `rimraf` (moderate). They are D155's kind, for a
+  session of their own.
+- Not run: the medium lane locally; CI runs it on the pull request, as it did for #125, #121 and #120 on PGlite 0.6
+  and `jsdom` 31.
 
 ### 18 November 2026 — `dougkeefe/6jrj8` (Dependabot alerts #28 and #29, `minimatch` and `basic-ftp`; D277)
 
