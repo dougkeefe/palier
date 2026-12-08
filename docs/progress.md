@@ -106,6 +106,7 @@ Task states: `[ ]` not started · `[~]` in flight · `[x]` done and verified · 
 | `dougkeefe/pull-requests-next-steps` | **`msw` 3**, rebuilt here in place of Dependabot's #109: `onUnhandledRequest` is `onUnhandledFrame` (D273). **The monthly item-statistics PR never gets CI**, recorded and not yet fixed (D274). **The fast lane back under its budget**: `tsc`'s check cache kept between runs, one Vitest worker per core on CI (D275). | 1 November 2026 |
 | `dougkeefe/pr-integration-plan` | **Dependabot's minor-and-patch group (#116), rebuilt locally**: the same 16 bumps, with a lockfile that holds one `@types/node`, 22.20.5, where #116's held 26.6.6 too (D276). | 12 November 2026 |
 | `dougkeefe/6jrj8` | **Dependabot alerts #28 and #29**: `minimatch` 10.2.6 and `basic-ftp` 6.2.3, dev-only, closed D155's way: `typescript-eslint` 8.73.0, the `basic-ftp` override raised to ^6.2.4, and Stryker's `minimatch` overridden to ^11.0.1 (D277). | 18 November 2026 |
+| `dougkeefe/wkhs5` | **The four open PRs cleared.** Dependabot's group #125 rebuilt locally with #121's `jsdom` 31 folded in: one `@types/node`, 22.20.7, where #125's lockfile held 26.6.11 too (D278). **`postgres` 4**, #120, taken after a run against a real Postgres, which no CI lane has (D279). #126, December's item statistics, reopened for CI (D274) and merged. | 8 December 2026 |
 
 *(Merged rows are removed: this table tracks current work, and the session log is the permanent record. The rows
 removed up to 24 October 2026, the last of them the reading articles (#100), are listed in
@@ -630,90 +631,8 @@ full.
 - **D265** — the chrome and the settings area have unit tests in node, rendered to HTML, beside their E2E · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d265--the-chrome-and-the-settings-area-have-unit-tests-in-node-rendered-to-html-beside-their-e2e)
 - **D266** — each settings screen opens with "On this page": a pill row of links to its sections, each landing on its card · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d266--each-settings-screen-opens-with-on-this-page-a-pill-row-of-links-to-its-sections-each-landing-on-its-card)
 - **D267** — below 1100px the app header is one row: the wordmark, a menu button and the gear, the destinations, sync and the language in its panel · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d267--below-1100px-the-app-header-is-one-row-the-wordmark-a-menu-button-and-the-gear-the-destinations-sync-and-the-language-in-its-panel)
-
-### D268 — every component has a unit test beside it, held by a ratchet; `apps/web`'s component tests may run in jsdom
-**Date:** 28 October 2026 · **Status:** accepted (human's choices). Amends D265 ("the rule for the rest of `apps/web` is
-unchanged") and `implementation-plan.md` §6.3's "rendering is covered by E2E" for `apps/web`'s components
-
-candid-ship's test map found nine changed components with no unit test: `HeaderMenu`, `LandingMenu` and the settings
-islands (`StudySettings`, `KeySettings`, `SpendSettings`, `DataSettings`, `TelemetrySettings`, `OralStorageSettings`,
-`SyncSettings`). E2E drove each, and no gate asked for more: §6.3 leaves rendering to Playwright, the coverage thresholds
-are glob-keyed with no entry for `apps/web/src/components`, and `CLAUDE.md`'s "every new branch gets a unit test" is met by
-a change that only adds ids. The human asked for the tests, and for a check that keeps it from happening again. Asked,
-they chose jsdom with Testing Library over D265's node rendering, and a ratchet over a coverage threshold or a CI map of
-changed files.
-- **jsdom, per file:** the `web` project stays in node; a component test opts in with `// @vitest-environment jsdom`.
-  `jsdom` 30.1.3 and `@testing-library/react` 16.3.3 join `apps/web`'s devDependencies at `@palier/ui`'s pinned versions,
-  so the lockfile gains six lines and no package. D265's node rendering could not run an effect or a click: `SpendSettings`
-  draws its cards only once the ledger is read, `StudySettings` its form only once the profile is, and `HeaderMenu`'s
-  behaviour is Escape, taps, focus and Back.
-- **`src/__tests__/dom.tsx`'s `renderIsland`** renders through the real messages and the real `ContainerProvider` over the
-  hermetic graph, so a test sees the island as it loads. `StudySettings`' test builds the hermetic container itself, to
-  store a profile first.
-- **The nine tests** assert behaviour: each screen's "On this page" links match its cards' ids in order, and each card
-  holds its heading; the study screen shows no links before there is a profile; sharing answers turns on; a cap is set
-  and removed; the menu's open, Escape back onto the button, a followed link, a tap inside, a tap or focus outside, and a
-  page change. **Proven to bite:** a spend card without its id failed two; the menu ignoring a page change failed one.
-- **The ratchet**, `components/components-tested.test.ts`: every `.tsx` under `src/components/` has a `.test.tsx` beside
-  it, or a line in `components/untested-components.json`, the 61 of 76 untested when it began. A new component without a
-  test fails it, and so does an entry that has gained a test or is gone, so the list only shrinks. **Proven to bite:** a
-  new untested component, `HeaderMenu`'s test removed, and a listed component given a test each failed it.
-- **Not held, and said so:** a test's quality (the gate counts a file, not what it asserts); `src/app/**`'s pages and
-  `src/features/**` and `src/lib/**`, which have no coverage threshold either. The thresholds stay glob-keyed (D9), since one
-  on components would fail until all 61 were backfilled.
-
-### D269 — onboarding is a focused, illustrated card flow: Coco on every card, a welcome and a ready card in place of the direction and placement questions, and no assessment first
-**Date:** 31 October 2026 · **Status:** accepted (human's request and four answers; agent's design). Amends PRD §8.1
-(D224's order and D259's six steps), D224's "no Skip for now button", D201's one exception to the app's chrome, and
-`docs/Palier landing page/readme.md`'s "no illustration", which was written for the landing page
-
-The human asked for onboarding to have the whimsy of a reference they attached: three phone cards, each a line-art
-figure on a tinted disc above a short centred heading, with a back arrow, "Skip" at the top right, progress dots and an
-arrow button, and "Get started" on the last. They also asked for a first-time user not to see the app's navigation,
-sync status or settings; for everything onboarding collects to stay; for any improvement to the flow; and that **no
-user has to take an assessment first**. Asked, they chose Coco drawn inline over a licensed set or their own artwork, a
-"you're set" card in place of the placement question, a welcome in place of the direction question, and Skip from the
-results on.
-- **The focus frame.** `features/chrome/chrome.ts`'s `chromeFor` replaces `showsAppChrome`: `own` for `/`, `focus` for
-  `/start`, `app` otherwise, a record and not a branch per page. `Shell` takes two more slots. `FocusHeader` is the
-  wordmark and the language; the language stays because the interface is bilingual at equal prominence (§12), and a
-  francophone who lands on `/en` must switch before answering anything. `FocusFooter` is a quiet line on the paper with
-  the statement in the footer's own class (R5), about, privacy and the shortcut sheet (WCAG 3.2.6), and no settings
-  link. `main#main` stays, so the skip link works. With the gear gone, **the welcome links a user who already has
-  Palier on another device to `/settings/sync`**, the pairing screen.
-- **Coco's scenes.** `@palier/ui`'s `Scene`: five drawings in a `SCENES` record (`hello`, `summit`, `time`, `key`,
-  `celebrate`), Coco in a pose from a `COCO_WINGS` record, props in ink line art, each on a disc of an existing light
-  token, so no new colour meets the contrast gate. Presentation attributes only, no text, `aria-hidden`. Coco hops in,
-  the wing waves, the confetti pops: `transform` only, on the motion tokens, so the one switch stills them under reduced
-  motion. The wizard keys the scene by the step, so the hop replays on each card. **`Mascot` is unchanged**: the plan
-  had it share Coco's body with the scenes, but its poses fill the larger, rounder bird of the empty states and the
-  milestone, and sharing would have changed both for no gain here.
-- **The flow.** `ONBOARDING_STEPS` is welcome, target, now, goal, key, ready: six, five with a key held, as before. The
-  placement and everything it needed are gone (`placementsFor`, `offersDiagnostic`, `settle`, `destinationFor`,
-  `finishLabel`), and the wizard always lands on `/home`. Today's next-step banner still offers the diagnostic as
-  "Start here", with "Until then, today's plan below works without it", unchanged here and raised with the human. The
-  welcome says what Palier is, that no test comes first, that French is practised and English comes later, the sync
-  line and the statement. The ready card reads back the targets, the results declared, the minutes, the test date and
-  whether a key is held (`readySummary`), then "Start practising" saves and opens today's plan.
-- **Skip** (`skippable`) shows on the results, the goal and the key: once the target is given, as §8.1's "skippable
-  after step 2" always said. It saves what is chosen, with the defaults for the rest, and lands on today's plan. D224
-  had removed the button because every step had its own way past; they still do, and Skip is the quicker one.
-- **`/start` starts from a saved profile** (`choicesFrom`). Before, a returning user who opened it got the defaults,
-  and finishing overwrote their profile (WCAG 3.3.7).
-- **Kept from the reference, and not.** The dots are drawn, the current one long, beside the words "Step 2 of 6", which
-  carry the step. The way on stays D202's labelled pill with its arrow disc rather than an unlabelled round arrow: a
-  visible label is clearer, and the reference's own last card uses one. The key step's scene is smaller, so D222's
-  video is still in view as the step opens, on a phone too.
-- **Tests whose premise changed** (D225's kind): `e2e/helpers.ts`'s `onboard` ends on the ready card, and its
-  `"diagnostic"` mode now takes the diagnostic from Today's banner; `smoke.spec.ts` asserted the app header on
-  `/start` and now asserts the focus frame and the chrome's absence; journey 6 reached the data screen by the footer's
-  settings link on `/start` and now goes by the welcome's link to sync, then the settings menu; `key.spec.ts`'s
-  placement steps became the ready card; `onboarding.test.ts`'s placement and stepper cases went with the code.
-- **New tests:** `chrome.test.ts`; `Scene` in `primitives.test.tsx`; unit tests for `Shell`, `FocusHeader`,
-  `FocusFooter`, `OnboardingWizard` (jsdom: no assessment on the way, Back and Skip, Skip's saved defaults, the ready
-  card's read-back and save, a held key's five steps, the prefill) and each step's component, so `Shell.tsx` and
-  `OnboardingWizard.tsx` leave `untested-components.json`; and a journey that runs axe on each card in both languages
-  under reduced motion, then skips from the results to Today.
+- **D268** — every component has a unit test beside it, held by a ratchet; `apps/web`'s component tests may run in jsdom · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d268--every-component-has-a-unit-test-beside-it-held-by-a-ratchet-appswebs-component-tests-may-run-in-jsdom)
+- **D269** — onboarding is a focused, illustrated card flow: Coco on every card, a welcome and a ready card in place of the direction and placement questions, and no assessment first · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d269--onboarding-is-a-focused-illustrated-card-flow-coco-on-every-card-a-welcome-and-a-ready-card-in-place-of-the-direction-and-placement-questions-and-no-assessment-first)
 
 ### D270 — every app page waits until onboarding is done, but for the reference pages and the translator; and onboarding asks early whether the user brings progress from a file or another device
 **Date:** 31 October 2026 · **Status:** accepted (human's request and design). Amends D224, where only Today and a drill
@@ -1196,33 +1115,6 @@ and asked for the staircase's steps to be the control.
 - In Chrome at 1280px and 390px, in English and French: each step picks by click, the arrow keys move Coco, E presses the
   stamp, the focus ring and hover outline show, and nothing wraps.
 - Not run: the `offline` project, `csp-production` and Lighthouse.
-
-### 26 October 2026 — `dougkeefe/dependabot-alerts-resolve-v2` (the open Dependabot alerts, and E2E in three shards; D261, D262)
-
-Not *Next, decided*, which is unchanged (D206). The human asked for the open high and moderate Dependabot alerts to be
-resolved.
-- **`body-parser`, `fast-uri` and `ip-address` were refreshed in the lockfile** to 1.20.9, 3.1.9 and 10.7.5, each within
-  its parent's range, with no override. That closes alerts #19 and #21–#25, the two low `fast-uri` ones included.
-  `legacy-javascript` came along to 0.0.4, the whole of Dependabot's no-op PR #98, which is closed in favour of this one.
-- **Alert #20, `zod` 3.25.76 under Lighthouse's `chromium-bidi`, is dismissed as `not_used`.** zod 4 would break
-  `chromium-bidi`'s parser, and the BiDi code never loads on Lighthouse's CDP path (D261).
-- The rotation moved D251 to `deviations-D200-D299.md` and the oldest session entry to `sessions-2026-10.md`.
-- **The human then reported E2E 2/2 over its budget** on this branch. A third Playwright worker on CI was tried and
-  reverted, and the lane now runs three shards, with the required checks renamed to match (D262). D252 was rotated with
-  it.
-
-**Verified:**
-- Run with the repo's pnpm 10.13.1, through `npx pnpm@10.13.1`, since this machine's global `pnpm` is another front end.
-- `pnpm audit` shows the two `extract-zip` entries and the `zod` one. `pnpm audit --prod --audit-level=high` exited 0,
-  showing only the two ignored `content` entries.
-- The smoke checks in D261 passed.
-- `pnpm verify` was green: 291 files, 4,686 tests passed (8 todo), with no dependency violations.
-- Not run: the medium lane's Lighthouse step locally; CI runs it.
-- For D262: the hermetic projects at two, three and four workers locally (158 s, 127 s, 117 s; 93 passed each time,
-  through a throwaway config on port 3010, since another app held 3000), and `playwright test --list --shard=n/3` for
-  the split. Three workers on CI: E2E 2/2 260 s, then 289 s with one timeout. Three shards on CI: green on both runs, the
-  slowest at 223 s (D262). `main`'s required checks were then swapped to the three shards through `gh api`, and #106
-  read as mergeable.
 
 Older entries, newest first: [October 2026](progress-archive/sessions-2026-10.md) ·
 [September 2026](progress-archive/sessions-2026-09.md).
