@@ -3,6 +3,29 @@
 Newest first. Moved verbatim from `docs/progress.md` on 24 October 2026 (D255). Its index there points here. The rules are
 `progress.md`'s: never edit a session entry, and mark a deviation resolved in place, updating its index line too.
 
+### 26 October 2026 — `dougkeefe/image-clickable-bars` (the staircase is the result picker; D263)
+
+Not *Next, decided*, which is unchanged (D206). The human reported the results step's pills wrapping E onto its own line
+and asked for the staircase's steps to be the control.
+- **UI:** `LevelStairPicker`, `levelStairGeometry`'s `ground` and hit boxes, `LevelStair`'s drawing shared and Coco
+  placed by `transform`, the picker's styles and Coco's hop.
+- **Web:** `ResultPicker` renders the picker; `.app-levels` one stair to a row, and `.app-level`'s rules removed; the
+  results hint above the stairs; `resultChoices` and `resultValue` removed.
+- **Tests:** the geometry's ground and hit boxes; the picker's group, radios, checked state, both kinds of press, caption,
+  hit boxes, hop and stamp; the read-only stair's Coco.
+- **Docs:** D263; D253 and the 24 October entry for the translator's pause are archived (rule 8); `packages/ui/CLAUDE.md`
+  and `apps/web/CLAUDE.md`.
+
+**Verified:**
+- `pnpm verify` exit 0: check-types, lint and boundaries clean; `pnpm test` passed 291 files, 4,696 tests (8 todo).
+- The hermetic chromium project, through a temporary, uncommitted config on port 3456 (another project's dev server held
+  3000), on two workers: 92 of 93 passed, `levels.spec.ts` after its premise change (D263). The one failure,
+  `content.spec.ts`'s library test, was axe's colour contrast on a library page this branch does not touch, and it passed
+  alone on a rerun.
+- In Chrome at 1280px and 390px, in English and French: each step picks by click, the arrow keys move Coco, E presses the
+  stamp, the focus ring and hover outline show, and nothing wraps.
+- Not run: the `offline` project, `csp-production` and Lighthouse.
+
 ### 26 October 2026 — `dougkeefe/dependabot-alerts-resolve-v2` (the open Dependabot alerts, and E2E in three shards; D261, D262)
 
 Not *Next, decided*, which is unchanged (D206). The human asked for the open high and moderate Dependabot alerts to be
