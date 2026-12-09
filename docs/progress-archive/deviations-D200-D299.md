@@ -2060,3 +2060,87 @@ wrapped the header to three rows (the wordmark; the five destinations on two lin
   the row, the panel with the current page marked, axe, Escape back onto the button, and a followed destination closing
   it, then Back with it open closing it (without the fix, it stayed open); at 1280px no button and the five destinations
   in the row.
+
+### D268 — every component has a unit test beside it, held by a ratchet; `apps/web`'s component tests may run in jsdom
+**Date:** 28 October 2026 · **Status:** accepted (human's choices). Amends D265 ("the rule for the rest of `apps/web` is
+unchanged") and `implementation-plan.md` §6.3's "rendering is covered by E2E" for `apps/web`'s components
+
+candid-ship's test map found nine changed components with no unit test: `HeaderMenu`, `LandingMenu` and the settings
+islands (`StudySettings`, `KeySettings`, `SpendSettings`, `DataSettings`, `TelemetrySettings`, `OralStorageSettings`,
+`SyncSettings`). E2E drove each, and no gate asked for more: §6.3 leaves rendering to Playwright, the coverage thresholds
+are glob-keyed with no entry for `apps/web/src/components`, and `CLAUDE.md`'s "every new branch gets a unit test" is met by
+a change that only adds ids. The human asked for the tests, and for a check that keeps it from happening again. Asked,
+they chose jsdom with Testing Library over D265's node rendering, and a ratchet over a coverage threshold or a CI map of
+changed files.
+- **jsdom, per file:** the `web` project stays in node; a component test opts in with `// @vitest-environment jsdom`.
+  `jsdom` 30.1.3 and `@testing-library/react` 16.3.3 join `apps/web`'s devDependencies at `@palier/ui`'s pinned versions,
+  so the lockfile gains six lines and no package. D265's node rendering could not run an effect or a click: `SpendSettings`
+  draws its cards only once the ledger is read, `StudySettings` its form only once the profile is, and `HeaderMenu`'s
+  behaviour is Escape, taps, focus and Back.
+- **`src/__tests__/dom.tsx`'s `renderIsland`** renders through the real messages and the real `ContainerProvider` over the
+  hermetic graph, so a test sees the island as it loads. `StudySettings`' test builds the hermetic container itself, to
+  store a profile first.
+- **The nine tests** assert behaviour: each screen's "On this page" links match its cards' ids in order, and each card
+  holds its heading; the study screen shows no links before there is a profile; sharing answers turns on; a cap is set
+  and removed; the menu's open, Escape back onto the button, a followed link, a tap inside, a tap or focus outside, and a
+  page change. **Proven to bite:** a spend card without its id failed two; the menu ignoring a page change failed one.
+- **The ratchet**, `components/components-tested.test.ts`: every `.tsx` under `src/components/` has a `.test.tsx` beside
+  it, or a line in `components/untested-components.json`, the 61 of 76 untested when it began. A new component without a
+  test fails it, and so does an entry that has gained a test or is gone, so the list only shrinks. **Proven to bite:** a
+  new untested component, `HeaderMenu`'s test removed, and a listed component given a test each failed it.
+- **Not held, and said so:** a test's quality (the gate counts a file, not what it asserts); `src/app/**`'s pages and
+  `src/features/**` and `src/lib/**`, which have no coverage threshold either. The thresholds stay glob-keyed (D9), since one
+  on components would fail until all 61 were backfilled.
+
+### D269 — onboarding is a focused, illustrated card flow: Coco on every card, a welcome and a ready card in place of the direction and placement questions, and no assessment first
+**Date:** 31 October 2026 · **Status:** accepted (human's request and four answers; agent's design). Amends PRD §8.1
+(D224's order and D259's six steps), D224's "no Skip for now button", D201's one exception to the app's chrome, and
+`docs/Palier landing page/readme.md`'s "no illustration", which was written for the landing page
+
+The human asked for onboarding to have the whimsy of a reference they attached: three phone cards, each a line-art
+figure on a tinted disc above a short centred heading, with a back arrow, "Skip" at the top right, progress dots and an
+arrow button, and "Get started" on the last. They also asked for a first-time user not to see the app's navigation,
+sync status or settings; for everything onboarding collects to stay; for any improvement to the flow; and that **no
+user has to take an assessment first**. Asked, they chose Coco drawn inline over a licensed set or their own artwork, a
+"you're set" card in place of the placement question, a welcome in place of the direction question, and Skip from the
+results on.
+- **The focus frame.** `features/chrome/chrome.ts`'s `chromeFor` replaces `showsAppChrome`: `own` for `/`, `focus` for
+  `/start`, `app` otherwise, a record and not a branch per page. `Shell` takes two more slots. `FocusHeader` is the
+  wordmark and the language; the language stays because the interface is bilingual at equal prominence (§12), and a
+  francophone who lands on `/en` must switch before answering anything. `FocusFooter` is a quiet line on the paper with
+  the statement in the footer's own class (R5), about, privacy and the shortcut sheet (WCAG 3.2.6), and no settings
+  link. `main#main` stays, so the skip link works. With the gear gone, **the welcome links a user who already has
+  Palier on another device to `/settings/sync`**, the pairing screen.
+- **Coco's scenes.** `@palier/ui`'s `Scene`: five drawings in a `SCENES` record (`hello`, `summit`, `time`, `key`,
+  `celebrate`), Coco in a pose from a `COCO_WINGS` record, props in ink line art, each on a disc of an existing light
+  token, so no new colour meets the contrast gate. Presentation attributes only, no text, `aria-hidden`. Coco hops in,
+  the wing waves, the confetti pops: `transform` only, on the motion tokens, so the one switch stills them under reduced
+  motion. The wizard keys the scene by the step, so the hop replays on each card. **`Mascot` is unchanged**: the plan
+  had it share Coco's body with the scenes, but its poses fill the larger, rounder bird of the empty states and the
+  milestone, and sharing would have changed both for no gain here.
+- **The flow.** `ONBOARDING_STEPS` is welcome, target, now, goal, key, ready: six, five with a key held, as before. The
+  placement and everything it needed are gone (`placementsFor`, `offersDiagnostic`, `settle`, `destinationFor`,
+  `finishLabel`), and the wizard always lands on `/home`. Today's next-step banner still offers the diagnostic as
+  "Start here", with "Until then, today's plan below works without it", unchanged here and raised with the human. The
+  welcome says what Palier is, that no test comes first, that French is practised and English comes later, the sync
+  line and the statement. The ready card reads back the targets, the results declared, the minutes, the test date and
+  whether a key is held (`readySummary`), then "Start practising" saves and opens today's plan.
+- **Skip** (`skippable`) shows on the results, the goal and the key: once the target is given, as §8.1's "skippable
+  after step 2" always said. It saves what is chosen, with the defaults for the rest, and lands on today's plan. D224
+  had removed the button because every step had its own way past; they still do, and Skip is the quicker one.
+- **`/start` starts from a saved profile** (`choicesFrom`). Before, a returning user who opened it got the defaults,
+  and finishing overwrote their profile (WCAG 3.3.7).
+- **Kept from the reference, and not.** The dots are drawn, the current one long, beside the words "Step 2 of 6", which
+  carry the step. The way on stays D202's labelled pill with its arrow disc rather than an unlabelled round arrow: a
+  visible label is clearer, and the reference's own last card uses one. The key step's scene is smaller, so D222's
+  video is still in view as the step opens, on a phone too.
+- **Tests whose premise changed** (D225's kind): `e2e/helpers.ts`'s `onboard` ends on the ready card, and its
+  `"diagnostic"` mode now takes the diagnostic from Today's banner; `smoke.spec.ts` asserted the app header on
+  `/start` and now asserts the focus frame and the chrome's absence; journey 6 reached the data screen by the footer's
+  settings link on `/start` and now goes by the welcome's link to sync, then the settings menu; `key.spec.ts`'s
+  placement steps became the ready card; `onboarding.test.ts`'s placement and stepper cases went with the code.
+- **New tests:** `chrome.test.ts`; `Scene` in `primitives.test.tsx`; unit tests for `Shell`, `FocusHeader`,
+  `FocusFooter`, `OnboardingWizard` (jsdom: no assessment on the way, Back and Skip, Skip's saved defaults, the ready
+  card's read-back and save, a held key's five steps, the prefill) and each step's component, so `Shell.tsx` and
+  `OnboardingWizard.tsx` leave `untested-components.json`; and a journey that runs axe on each card in both languages
+  under reduced motion, then skips from the results to Today.

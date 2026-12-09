@@ -3,6 +3,33 @@
 Newest first. Moved verbatim from `docs/progress.md` on 24 October 2026 (D255). Its index there points here. The rules are
 `progress.md`'s: never edit a session entry, and mark a deviation resolved in place, updating its index line too.
 
+### 26 October 2026 — `dougkeefe/dependabot-alerts-resolve-v2` (the open Dependabot alerts, and E2E in three shards; D261, D262)
+
+Not *Next, decided*, which is unchanged (D206). The human asked for the open high and moderate Dependabot alerts to be
+resolved.
+- **`body-parser`, `fast-uri` and `ip-address` were refreshed in the lockfile** to 1.20.9, 3.1.9 and 10.7.5, each within
+  its parent's range, with no override. That closes alerts #19 and #21–#25, the two low `fast-uri` ones included.
+  `legacy-javascript` came along to 0.0.4, the whole of Dependabot's no-op PR #98, which is closed in favour of this one.
+- **Alert #20, `zod` 3.25.76 under Lighthouse's `chromium-bidi`, is dismissed as `not_used`.** zod 4 would break
+  `chromium-bidi`'s parser, and the BiDi code never loads on Lighthouse's CDP path (D261).
+- The rotation moved D251 to `deviations-D200-D299.md` and the oldest session entry to `sessions-2026-10.md`.
+- **The human then reported E2E 2/2 over its budget** on this branch. A third Playwright worker on CI was tried and
+  reverted, and the lane now runs three shards, with the required checks renamed to match (D262). D252 was rotated with
+  it.
+
+**Verified:**
+- Run with the repo's pnpm 10.13.1, through `npx pnpm@10.13.1`, since this machine's global `pnpm` is another front end.
+- `pnpm audit` shows the two `extract-zip` entries and the `zod` one. `pnpm audit --prod --audit-level=high` exited 0,
+  showing only the two ignored `content` entries.
+- The smoke checks in D261 passed.
+- `pnpm verify` was green: 291 files, 4,686 tests passed (8 todo), with no dependency violations.
+- Not run: the medium lane's Lighthouse step locally; CI runs it.
+- For D262: the hermetic projects at two, three and four workers locally (158 s, 127 s, 117 s; 93 passed each time,
+  through a throwaway config on port 3010, since another app held 3000), and `playwright test --list --shard=n/3` for
+  the split. Three workers on CI: E2E 2/2 260 s, then 289 s with one timeout. Three shards on CI: green on both runs, the
+  slowest at 223 s (D262). `main`'s required checks were then swapped to the three shards through `gh api`, and #106
+  read as mergeable.
+
 ### 25 October 2026 — `dougkeefe/current-levels-input` (the SLE results a user holds shape the plan, with a staircase for each skill; D259)
 
 Not *Next, decided*, which is unchanged (D206). The human asked for current levels in onboarding and at any time after,
