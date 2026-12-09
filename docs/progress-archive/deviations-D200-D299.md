@@ -2144,3 +2144,47 @@ results on.
   card's read-back and save, a held key's five steps, the prefill) and each step's component, so `Shell.tsx` and
   `OnboardingWizard.tsx` leave `untested-components.json`; and a journey that runs axe on each card in both languages
   under reduced motion, then skips from the results to Today.
+
+### D270 — every app page waits until onboarding is done, but for the reference pages and the translator; and onboarding asks early whether the user brings progress from a file or another device
+**Date:** 31 October 2026 · **Status:** accepted (human's request and design). Amends D224, where only Today and a drill
+sent a user with no study profile to onboarding, and D269's welcome link to `/settings/sync`
+
+The human asked whether Today could be reached without onboarding. It could not: Today and a drill redirected (D224).
+Every other app page opened, though, for a visitor arriving by a link. The human ruled that **every page inside the
+site sends a visitor who has not been through onboarding there, except the translator, about, privacy and the
+library**, and settings too. Because settings was where an export is imported and a device is paired, they asked for
+onboarding to ask about both **early, as a lower-priority question**.
+- **The gate.** `features/chrome/chrome.ts`'s `needsOnboarding` is true for a page `routes.json` knows and that is not
+  open before onboarding: `/`, `/start`, `/about`, `/privacy`, `/practice/writing/translate`, the library and its
+  articles, and **`/settings/key/guide`**. The guide is the agent's addition: onboarding's key step opens it in a new
+  tab, and gating it would send that tab to a second onboarding. An unknown path is never gated, so the 404 stays.
+  `components/OnboardingGate.tsx`, in `Shell` on the app's pages, reads the study profile on every page change and,
+  with none, `router.replace("/start")`. The page renders meanwhile, as Today's own redirect did (D224), so a visitor
+  with no profile may glimpse it for the moment the container takes. Today's and the drill's own redirects stay, since
+  they also spare an empty plan.
+- **The translator's "Add a key" now leads into onboarding** for a visitor with no profile. The key screen is gated,
+  and onboarding has its own key step, but it lands on Today afterwards, not back on the translator. Raised with the
+  human.
+- **Onboarding's second step, "New to Palier, or bringing your progress?"** (`restore`; seven steps, six with a key
+  held). "I'm new to Palier" is chosen already, so it costs one tap. "I have a file I exported" opens the import, and
+  "I use Palier on another device" opens the pairing, with where to find the code. Both are the settings screens' own
+  forms, extracted into `components/data/ImportForm.tsx` and `components/sync/JoinForm.tsx` and used by both screens.
+  Once a study profile has come over, the step says so and offers **"Go to today"** beside Continue, and the questions
+  after it start from what came over. Progress that came over without a profile is said so, and the questions set
+  one up. The new scene is `devices`: Coco on a laptop, a dotted line to a phone and a folder. The welcome's link to
+  `/settings/sync` is gone.
+- **Hermetic specs start onboarded when they need to** (`@palier/testing`'s `HERMETIC_SETTINGS_GLOBAL` and
+  `hermeticSettingsSeed`; `e2e/helpers.ts`'s `asOnboarded`). A hermetic page's stores last one load, so a spec about
+  another screen could no longer open it directly. An init script sets the global, and **only the hermetic graph reads
+  it**, seeding the in-memory settings with a study profile. Onboarding all over again in each spec would have cost every
+  shard minutes it does not have (D260, D262). The production specs onboard instead, since IndexedDB keeps the profile.
+- **Tests whose premise changed:** `key.spec.ts`'s "with a key already held, onboarding counts its steps" saved a key on
+  the key screen before onboarding, which is no longer reachable. A key held before onboarding now means a returning
+  user reopening `/start`, so the count is `OnboardingWizard.test.tsx`'s, and the e2e test became the key guide's
+  exemption. `levels.spec.ts` checked the study settings' "Set up" link with no profile; it now checks the redirect.
+  Journey 6 imports on onboarding's second step and goes straight to today. `csp-production.spec.ts` onboards before
+  walking every page, so a gated page renders as itself, not as `/start`. `generate-production`, `key-states-production`
+  and `spend-production` (after its wipe) onboard before the key screen.
+- **New tests:** `needsOnboarding` for every route and every exemption; `OnboardingGate`; `ImportForm`, `JoinForm`
+  and `RestoreStep`; the wizard's import that brings a profile and offers today; `hermeticSettingsSeed`; and a journey
+  that six app pages redirect, replacing rather than pushing, while the translator, library, about and privacy stay.

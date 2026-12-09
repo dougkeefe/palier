@@ -1,6 +1,6 @@
 # Palier: Progress
 
-**Last updated:** 8 December 2026 (the four open PRs cleared: Dependabot's #125 rebuilt with #121's `jsdom` 31, D278; `postgres` 4 from #120 after a real-Postgres check, D279; #126 merged; next, D206's bank budget)
+**Last updated:** 8 December 2026 (Dependabot alerts #30–#34 closed D155's way: `cross-spawn` and `minimatch` refreshed, `@lhci/cli`'s `chrome-launcher` overridden to 1.x so `glob` 7 leaves, D277's `basic-ftp` override removed, D280; next, D206's bank budget)
 **Current phase:** **1.0 is reached** (24 October 2026, D253): the human passed Gate O and Gate M and read bank v4 with no
 disagreement, so Phases 6 and 7 are complete. After 1.0, reading's library articles are built (D254), and D206's bank
 budget is next. Phase 3's product pilot still runs (Gate E, D97), and Phase 8, the English mirror, is the plan's next
@@ -107,6 +107,7 @@ Task states: `[ ]` not started · `[~]` in flight · `[x]` done and verified · 
 | `dougkeefe/pr-integration-plan` | **Dependabot's minor-and-patch group (#116), rebuilt locally**: the same 16 bumps, with a lockfile that holds one `@types/node`, 22.20.5, where #116's held 26.6.6 too (D276). | 12 November 2026 |
 | `dougkeefe/6jrj8` | **Dependabot alerts #28 and #29**: `minimatch` 10.2.6 and `basic-ftp` 6.2.3, dev-only, closed D155's way: `typescript-eslint` 8.73.0, the `basic-ftp` override raised to ^6.2.4, and Stryker's `minimatch` overridden to ^11.0.1 (D277). | 18 November 2026 |
 | `dougkeefe/github-prs-review` | **The four open PRs cleared.** Dependabot's group #125 rebuilt locally with #121's `jsdom` 31 folded in: one `@types/node`, 22.20.7, where #125's lockfile held 26.6.11 too (D278). **`postgres` 4**, #120, taken after a run against a real Postgres, which no CI lane has (D279). #126, December's item statistics, reopened for CI (D274) and merged. | 8 December 2026 |
+| `dougkeefe/wguu1` | **Dependabot alerts #30–#34**, dev-only: `cross-spawn` 7.0.6 and `minimatch` 11.0.8 refreshed within their parents' ranges, `@lhci/cli`'s `chrome-launcher` overridden to ^1.2.3 so `rimraf` 3 and `glob` 7 leave the tree, and D277's `basic-ftp` override removed, its *revisit when* met (D280). | 8 December 2026 |
 
 *(Merged rows are removed: this table tracks current work, and the session log is the permanent record. The rows
 removed up to 24 October 2026, the last of them the reading articles (#100), are listed in
@@ -633,50 +634,7 @@ full.
 - **D267** — below 1100px the app header is one row: the wordmark, a menu button and the gear, the destinations, sync and the language in its panel · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d267--below-1100px-the-app-header-is-one-row-the-wordmark-a-menu-button-and-the-gear-the-destinations-sync-and-the-language-in-its-panel)
 - **D268** — every component has a unit test beside it, held by a ratchet; `apps/web`'s component tests may run in jsdom · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d268--every-component-has-a-unit-test-beside-it-held-by-a-ratchet-appswebs-component-tests-may-run-in-jsdom)
 - **D269** — onboarding is a focused, illustrated card flow: Coco on every card, a welcome and a ready card in place of the direction and placement questions, and no assessment first · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d269--onboarding-is-a-focused-illustrated-card-flow-coco-on-every-card-a-welcome-and-a-ready-card-in-place-of-the-direction-and-placement-questions-and-no-assessment-first)
-
-### D270 — every app page waits until onboarding is done, but for the reference pages and the translator; and onboarding asks early whether the user brings progress from a file or another device
-**Date:** 31 October 2026 · **Status:** accepted (human's request and design). Amends D224, where only Today and a drill
-sent a user with no study profile to onboarding, and D269's welcome link to `/settings/sync`
-
-The human asked whether Today could be reached without onboarding. It could not: Today and a drill redirected (D224).
-Every other app page opened, though, for a visitor arriving by a link. The human ruled that **every page inside the
-site sends a visitor who has not been through onboarding there, except the translator, about, privacy and the
-library**, and settings too. Because settings was where an export is imported and a device is paired, they asked for
-onboarding to ask about both **early, as a lower-priority question**.
-- **The gate.** `features/chrome/chrome.ts`'s `needsOnboarding` is true for a page `routes.json` knows and that is not
-  open before onboarding: `/`, `/start`, `/about`, `/privacy`, `/practice/writing/translate`, the library and its
-  articles, and **`/settings/key/guide`**. The guide is the agent's addition: onboarding's key step opens it in a new
-  tab, and gating it would send that tab to a second onboarding. An unknown path is never gated, so the 404 stays.
-  `components/OnboardingGate.tsx`, in `Shell` on the app's pages, reads the study profile on every page change and,
-  with none, `router.replace("/start")`. The page renders meanwhile, as Today's own redirect did (D224), so a visitor
-  with no profile may glimpse it for the moment the container takes. Today's and the drill's own redirects stay, since
-  they also spare an empty plan.
-- **The translator's "Add a key" now leads into onboarding** for a visitor with no profile. The key screen is gated,
-  and onboarding has its own key step, but it lands on Today afterwards, not back on the translator. Raised with the
-  human.
-- **Onboarding's second step, "New to Palier, or bringing your progress?"** (`restore`; seven steps, six with a key
-  held). "I'm new to Palier" is chosen already, so it costs one tap. "I have a file I exported" opens the import, and
-  "I use Palier on another device" opens the pairing, with where to find the code. Both are the settings screens' own
-  forms, extracted into `components/data/ImportForm.tsx` and `components/sync/JoinForm.tsx` and used by both screens.
-  Once a study profile has come over, the step says so and offers **"Go to today"** beside Continue, and the questions
-  after it start from what came over. Progress that came over without a profile is said so, and the questions set
-  one up. The new scene is `devices`: Coco on a laptop, a dotted line to a phone and a folder. The welcome's link to
-  `/settings/sync` is gone.
-- **Hermetic specs start onboarded when they need to** (`@palier/testing`'s `HERMETIC_SETTINGS_GLOBAL` and
-  `hermeticSettingsSeed`; `e2e/helpers.ts`'s `asOnboarded`). A hermetic page's stores last one load, so a spec about
-  another screen could no longer open it directly. An init script sets the global, and **only the hermetic graph reads
-  it**, seeding the in-memory settings with a study profile. Onboarding all over again in each spec would have cost every
-  shard minutes it does not have (D260, D262). The production specs onboard instead, since IndexedDB keeps the profile.
-- **Tests whose premise changed:** `key.spec.ts`'s "with a key already held, onboarding counts its steps" saved a key on
-  the key screen before onboarding, which is no longer reachable. A key held before onboarding now means a returning
-  user reopening `/start`, so the count is `OnboardingWizard.test.tsx`'s, and the e2e test became the key guide's
-  exemption. `levels.spec.ts` checked the study settings' "Set up" link with no profile; it now checks the redirect.
-  Journey 6 imports on onboarding's second step and goes straight to today. `csp-production.spec.ts` onboards before
-  walking every page, so a gated page renders as itself, not as `/start`. `generate-production`, `key-states-production`
-  and `spend-production` (after its wipe) onboard before the key screen.
-- **New tests:** `needsOnboarding` for every route and every exemption; `OnboardingGate`; `ImportForm`, `JoinForm`
-  and `RestoreStep`; the wizard's import that brings a profile and offers today; `hermeticSettingsSeed`; and a journey
-  that six app pages redirect, replacing rather than pushing, while the translator, library, about and privacy stay.
+- **D270** — every app page waits until onboarding is done, but for the reference pages and the translator; and onboarding asks early whether the user brings progress from a file or another device · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d270--every-app-page-waits-until-onboarding-is-done-but-for-the-reference-pages-and-the-translator-and-onboarding-asks-early-whether-the-user-brings-progress-from-a-file-or-another-device)
 
 ### D271 — no "bringing your progress" step: the welcome carries the import and the pairing as two small links; every onboarding card fits a desktop screen without scrolling
 **Date:** 1 November 2026 · **Status:** accepted (human's request and design; agent's layout). Amends D270's second step
@@ -912,9 +870,68 @@ The human reviewed the cards and asked for each of these.
 - **Not taken:** 4.2.0 and 4.3.0, released after #120 (4.3.0 today). Dependabot proposes them as minors in the group.
 - **Revisit when** a lane runs a real Postgres service: the next postgres.js major could then merge on green.
 
+### D280 — Dependabot alerts #30–#34 close D155's way: two refreshes, one parent overridden to its own newer major, one override removed
+**Date:** 8 December 2026 · **Status:** accepted. Applies D155, D236, D261 and D277 again
+
+- **Five dev-only, transitive advisories**, the ones #127's session entry found and left for their own session:
+  - #31, #32, #33, GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (high): `cross-spawn`
+    7.0.x mis-escapes a Windows command line. It was reached at 7.0.6 through `eslint` 9.39.5 and Stryker's `execa`
+    9.6.1, both asking for `^7.0.6`. No lane runs on Windows.
+  - #30, GHSA-3924-r96c-gp9w (low): `minimatch` 11.0.6–11.0.9's shared matcher cache, at 11.0.8 through
+    `typescript-estree` and D277's Stryker override, both `^11.0.1`.
+  - #34, GHSA-c6wh-w8c3-cv3g (moderate): `glob` ≤ 14.0.5 ignores an absolute `ignore` pattern when the root holds
+    braces. It was reached at 7.2.3 through `@lhci/cli` 0.16.1 → `chrome-launcher` 0.13.4 → `rimraf` 3.0.2, and
+    `glob` 7 has no patched release. The `glob` 14.0.6 under Lighthouse's Sentry was already fixed.
+- **`cross-spawn` and `minimatch` are refreshed in the lockfile, with no override**, as D261 and D276 did:
+  `pnpm update -r --depth Infinity cross-spawn minimatch` gives 7.1.2 and 11.0.12. ESLint's `minimatch` 3.1.5 is
+  outside the range and stays. The update re-resolved `@testing-library/dom`'s Babel dependencies beside the old ones,
+  and `pnpm dedupe` then left one copy each: `@babel/code-frame` and `helper-validator-identifier` 7.29.7 → 7.29.17,
+  `@babel/runtime` 7.29.14 → 7.29.17, all patches.
+- **`glob` 7: `"@lhci/cli>chrome-launcher": ^1.2.3`.** `@lhci/cli`'s latest pins `chrome-launcher` ^0.13.4, so no
+  release of it fixes this. It calls one thing on it, `require('chrome-launcher').Launcher.getInstallations()`, in
+  `src/utils.js` inside a try/catch, to find Chrome. 1.x keeps that static method. Lighthouse 13.6.0 already launches
+  Chrome with 1.2.3, so the override dedupes onto a package already in the tree and adds none. 1.x is ESM, and
+  Node 22.23.3 (`.nvmrc`, which CI reads) `require`s it unflagged. 1.x does not use `rimraf`, so `rimraf` 3.0.2,
+  `glob` 7.2.3, `mkdirp` 0.5.6, `inflight` (deprecated: it leaks), `once`, `wrappy`, `fs.realpath` and
+  `path-is-absolute` leave the lockfile.
+- **Not taken:** `rimraf` 3's `glob` overridden to 14 (glob 9 on is not callable as `glob(p, opts, cb)`, which rimraf 3
+  does), or `rimraf` overridden to 4 or later (a promise API; `chrome-launcher` 0.13 passes a callback, so its `kill()`
+  would never resolve). Dismissing the alert as unreachable (rimraf 3 sets no `ignore`) was the other way, but the
+  override removes the whole chain.
+- **D277's `"get-uri>basic-ftp": ^6.2.4` is removed: its *revisit when* is met.** `@lhci/cli` 0.16.1 is on
+  `proxy-agent` 8.0.3, whose `get-uri` 8.0.2 asks for `basic-ftp` ^6.2.4 itself, so `basic-ftp` stays 6.2.6 without
+  it. D277's Stryker override stays: Stryker 10.1.1 is still its latest.
+- **Revisit when** an `@lhci/cli` release depends on `chrome-launcher` ≥ 1, or a Stryker release on `minimatch`
+  ≥ 11.0.1. Either override can then go.
+
 ## Session log
 
 Newest first. One entry per session that changed something. Never edit an older entry.
+
+### 8 December 2026 — `dougkeefe/wguu1` (Dependabot alerts #30–#34, `cross-spawn`, `minimatch` and `glob`; D280)
+
+Not *Next, decided*, which is unchanged (D206). The human asked for the five open Dependabot alerts to be fixed.
+- **Dependencies:** in `pnpm-workspace.yaml`, `"@lhci/cli>chrome-launcher": ^1.2.3` is new and D277's
+  `"get-uri>basic-ftp"` is removed. `cross-spawn` and `minimatch` refreshed within their parents' ranges. The
+  lockfile is regenerated with pnpm 10.13.1 from `main`'s, then deduped. No `package.json` changes.
+- **Docs:** D280; *In flight*. The rotation moved D270 to `deviations-D200-D299.md`, and the oldest session entry to
+  `sessions-2026-10.md`.
+
+**Verified:**
+- The lockfile holds `cross-spawn` 7.1.2 alone, `minimatch` 3.1.5 and 11.0.12, `glob` 14.0.6 alone, `chrome-launcher`
+  1.2.3 alone, `basic-ftp` 6.2.6, `@types/node` 22.20.7 alone, and no `rimraf`, `mkdirp` or `inflight`.
+- `pnpm audit` exit 0: the only two findings are the two ignored for `content` (D135). `pnpm audit --prod
+  --audit-level=high`, CI's gate, exit 0.
+- `pnpm why -r chrome-launcher` gives 1.2.3 under `@lhci/cli` and Lighthouse both. `@lhci/cli/src/utils.js` loads under
+  Node 22.23.3, and `Launcher.getInstallations()` from 1.2.3 through `require` found this machine's Chrome.
+- `pnpm --filter @palier/web lighthouse` after `pnpm run build`, exit 0: 19 URLs, 95 runs, every assertion met. `lhci`
+  found Chrome through the overridden `chrome-launcher`.
+- `pnpm exec stryker run --dryRunOnly` exit 0: 18 of 3,062 files to mutate, as D277's 18, and the initial test run
+  passed on `execa`'s `cross-spawn` 7.1.2 and `minimatch` 11.0.12.
+- `pnpm verify` exit 0: check-types, lint and boundaries clean; `pnpm test` passed 329 files, 4,849 tests (8 todo).
+  After the docs rotation, `pnpm lint` exit 0 and `pnpm test` again 329 files, 4,849 tests (8 todo), the progress
+  checks among them.
+- Not run: the medium lane's integration and E2E locally; CI runs them on the pull request.
 
 ### 8 December 2026 — `dougkeefe/github-prs-review` (the four open PRs cleared: #125 and #121 rebuilt, `postgres` 4 checked on a real Postgres, #126 merged; D278, D279)
 
@@ -1188,29 +1205,6 @@ a gear at the top right and a link in the footer.
   footer tests failed; restored, they passed. The landing footer's journey (`settings.spec.ts`) and `smoke.spec.ts`
   passed, 19 of 19, through the same temporary config.
 - Not run: the rest of the `offline` project, Lighthouse and the live smoke.
-
-### 26 October 2026 — `dougkeefe/image-clickable-bars` (the staircase is the result picker; D263)
-
-Not *Next, decided*, which is unchanged (D206). The human reported the results step's pills wrapping E onto its own line
-and asked for the staircase's steps to be the control.
-- **UI:** `LevelStairPicker`, `levelStairGeometry`'s `ground` and hit boxes, `LevelStair`'s drawing shared and Coco
-  placed by `transform`, the picker's styles and Coco's hop.
-- **Web:** `ResultPicker` renders the picker; `.app-levels` one stair to a row, and `.app-level`'s rules removed; the
-  results hint above the stairs; `resultChoices` and `resultValue` removed.
-- **Tests:** the geometry's ground and hit boxes; the picker's group, radios, checked state, both kinds of press, caption,
-  hit boxes, hop and stamp; the read-only stair's Coco.
-- **Docs:** D263; D253 and the 24 October entry for the translator's pause are archived (rule 8); `packages/ui/CLAUDE.md`
-  and `apps/web/CLAUDE.md`.
-
-**Verified:**
-- `pnpm verify` exit 0: check-types, lint and boundaries clean; `pnpm test` passed 291 files, 4,696 tests (8 todo).
-- The hermetic chromium project, through a temporary, uncommitted config on port 3456 (another project's dev server held
-  3000), on two workers: 92 of 93 passed, `levels.spec.ts` after its premise change (D263). The one failure,
-  `content.spec.ts`'s library test, was axe's colour contrast on a library page this branch does not touch, and it passed
-  alone on a rerun.
-- In Chrome at 1280px and 390px, in English and French: each step picks by click, the arrow keys move Coco, E presses the
-  stamp, the focus ring and hover outline show, and nothing wraps.
-- Not run: the `offline` project, `csp-production` and Lighthouse.
 
 Older entries, newest first: [October 2026](progress-archive/sessions-2026-10.md) ·
 [September 2026](progress-archive/sessions-2026-09.md).
