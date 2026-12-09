@@ -946,6 +946,11 @@ Not *Next, decided*, which is unchanged (D206). The human asked for the open PRs
   session of their own.
 - Not run: the medium lane locally; CI runs it on the pull request, as it did for #125, #121 and #120 on PGlite 0.6
   and `jsdom` 31.
+- **8 December 2026, CI (#127):** both runs, `push` and `pull_request`, went over the fast lane's 120 s budget, with
+  check-types, lint and boundaries clean and every test that ran passing. They started together, so neither had warm
+  caches: the lockfile change missed all 14 Turborepo tasks (check-types 38 s on each), and the tests were cut off.
+  Rerun with the caches warm, both passed: check-types from the cache (`FULL TURBO`), tests 55 s and 70 s, and every
+  medium lane green (integration 21 min). D275's *revisit when*, a test phase of about 85 s on a warm runner, is not met.
 
 ### 18 November 2026 — `dougkeefe/6jrj8` (Dependabot alerts #28 and #29, `minimatch` and `basic-ftp`; D277)
 
