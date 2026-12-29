@@ -2188,3 +2188,33 @@ onboarding to ask about both **early, as a lower-priority question**.
 - **New tests:** `needsOnboarding` for every route and every exemption; `OnboardingGate`; `ImportForm`, `JoinForm`
   and `RestoreStep`; the wizard's import that brings a profile and offers today; `hermeticSettingsSeed`; and a journey
   that six app pages redirect, replacing rather than pushing, while the translator, library, about and privacy stay.
+
+### D271 — no "bringing your progress" step: the welcome carries the import and the pairing as two small links; every onboarding card fits a desktop screen without scrolling
+**Date:** 1 November 2026 · **Status:** accepted (human's request and design; agent's layout). Amends D270's second step
+and D269's single-column card
+
+The human asked for every onboarding card to show **without scrolling on a standard desktop screen**. They also found
+D270's second step, "New to Palier, or bringing your progress?", unnecessary: **continuing from the welcome means a new
+user**, and "I have a file I exported" and "I use Palier on another device" belong at the foot of the welcome **in small
+type**, since the users they serve pick themselves out.
+- **Six steps again**, five with a key held. `onboarding.ts`'s `restore` step and `RESTORE_CHOICES` are gone, and
+  `BRING_WAYS` is the two links. `components/onboarding/BringProgress.tsx` draws them under the welcome's way on, after
+  "Already use Palier?". Each opens `@palier/ui`'s `Dialog` holding D270's `ImportForm` or `JoinForm`, with the `devices`
+  scene, so the welcome never grows. Once a study profile has come over, the dialog offers "Go to today" or "Continue
+  setting up", which starts the questions from it. `RestoreStep` is deleted. The welcome now renders outside the
+  wizard's `<form>`, as the key step does, since the dialog's forms sit in it.
+- **The desktop layout, from 960px.** The picture moves to a column of its own beside the card. The heading and lead
+  read from the left. The page's title shares the card's top row with Back and Skip, so it costs no height of its own
+  (at every width). The focus header is slimmer, and the welcome's notes and statement are set a size smaller. With no
+  picture, the results card takes the whole width and its three staircases stand side by side. D263's "one stair per
+  row" was for a 760px column, where three across shrank the letters; at 232px each they keep their size here. **The key
+  step stands in three columns**: why (the heading, intro and disclosures), how (the video, the written steps, the
+  guide) and the key (its form and the way on), in reading order. Two columns stretched the shorter one's rows to the
+  video's height, and putting the form beside the intro would have read it before "How to get one". The step's scene is
+  hidden there, since the video is its picture.
+- **Measured** at 1920 × 960, 1440 × 800, 1280 × 720 and 1366 × 660, a 1366 × 768 laptop less the browser's chrome,
+  in both languages. The tallest card, the French target, ends at 644px. Phones are unchanged: one column.
+- **Tests whose premise changed:** D270's (`onboard`, the step counts in `key.spec.ts`, `levels.spec.ts`, journeys)
+  return to six steps, and journey 6 imports from the welcome's link. **New:** `BringProgress.test.tsx`; the wizard's
+  import from the welcome, with today offered; and a journey that, at 1366 × 660 in both languages, holds every card's
+  heading and way on in view with nothing scrolled.

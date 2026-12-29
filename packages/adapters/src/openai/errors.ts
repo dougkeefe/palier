@@ -18,9 +18,18 @@ export class InvalidApiKeyError extends OpenAiError {
   override name = "InvalidApiKeyError";
 }
 
-/** The account is rate-limited or out of quota (HTTP 429). */
+/**
+ * The account is rate-limited or out of quota (HTTP 429). `outOfQuota` is true only when OpenAI said so:
+ * waiting clears a rate limit, and only credit or a higher limit clears a spent quota (progress.md D281).
+ */
 export class RateLimitError extends OpenAiError {
   override name = "RateLimitError";
+  readonly outOfQuota: boolean;
+
+  constructor(message: string, options: ErrorOptions & { outOfQuota?: boolean } = {}) {
+    super(message, options);
+    this.outOfQuota = options.outOfQuota ?? false;
+  }
 }
 
 /** Any other non-2xx response from the provider. */

@@ -146,6 +146,16 @@ const clipName = (type: string): string => {
 const count = (value: unknown): number | undefined =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
 
+/** Whether a 429's body gives a spent quota as its reason. A body that is not OpenAI's JSON says nothing. */
+const saysOutOfQuota = (body: string): boolean => {
+  try {
+    const parsed = JSON.parse(body) as { error?: { code?: unknown } | null } | null;
+    return parsed?.error?.code === "insufficient_quota";
+  } catch {
+    return false;
+  }
+};
+
 export type { FetchLike } from "./http.js";
 
 export const openAiProvider = (config: OpenAiProviderConfig): AiProvider => {
@@ -176,7 +186,9 @@ export const openAiProvider = (config: OpenAiProviderConfig): AiProvider => {
   const refuse = async (res: FetchResponse): Promise<never> => {
     const detail = (await res.text().catch(() => "")).split(config.apiKey).join("[redacted]");
     if (res.status === 401) throw new InvalidApiKeyError("OpenAI rejected the API key.");
-    if (res.status === 429) throw new RateLimitError("OpenAI rate limit or quota reached.");
+    if (res.status === 429) {
+      throw new RateLimitError("OpenAI rate limit or quota reached.", { outOfQuota: saysOutOfQuota(detail) });
+    }
     throw new ProviderRequestError(res.status, detail);
   };
 

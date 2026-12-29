@@ -42,6 +42,16 @@ const OPERATOR_HINTS = {
     "live-smoke: the key is out of quota or rate-limited (429). Check its monthly limit on OpenAI (docs/deploy.md).",
 };
 
+/** The 429 that no wait and no re-run clears: OpenAI said the quota itself is spent (progress.md D281). */
+const OUT_OF_QUOTA_HINT =
+  "live-smoke: OpenAI says the key's quota is spent (429), so running again will not help. Add credit to the account, or raise the key's monthly limit (docs/deploy.md).";
+
+/** The operator's line for a failure, or `undefined` when the fault is not the key's. */
+const operatorHint = (failure, name) => {
+  if (name === "RateLimitError" && failure.outOfQuota === true) return OUT_OF_QUOTA_HINT;
+  return Object.hasOwn(OPERATOR_HINTS, name) ? OPERATOR_HINTS[name] : undefined;
+};
+
 /**
  * The `pricing.json` `features` block a run measured: a typical use of each feature, as its calls.
  * `oral-assessment` is left out: the smoke's session is short, so its report is no typical one, and
@@ -165,7 +175,8 @@ export const main = async ({
   } catch (failure) {
     const name = failure instanceof Error ? failure.name : "Error";
     error(`live-smoke: a live call failed with ${name}, the adapter's own name for the fault. Nothing was recorded.`);
-    if (Object.hasOwn(OPERATOR_HINTS, name)) error(OPERATOR_HINTS[name]);
+    const hint = operatorHint(failure, name);
+    if (hint !== undefined) error(hint);
     return 1;
   }
   if (result.missingModels.length > 0) {

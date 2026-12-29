@@ -94,7 +94,8 @@ all, so the `no-openai-outside-adapters-and-factory` ban is simply never exercis
 **Every call races a time limit** (`timeoutMs`, 120 s; `verifyTimeoutMs`, 10 s; progress.md D99), so a
 `fetch` that ignores the abort still ends, as `ProviderTimeoutError`, never retried. A 2xx body that is
 not JSON is `InvalidResponseError`, and **the key is cut out of an echoed error body** before an error
-carries it [R12]. `verifyKey` is `GET /models`, structure-checked for a `data` array.
+carries it [R12]. A 429 is `RateLimitError`, whose `outOfQuota` is true only when the body's code is
+`insufficient_quota` (D281); no other part of the body leaves. `verifyKey` is `GET /models`, structure-checked for a `data` array.
 **`lastUsage()` is the whole of the last method call** (D102): each method starts from `null` and every
 completion adds to it, a retry included, and a 2xx answer is billed before its content is checked. So a
 failed-but-billed call still reports its tokens, and no call inherits an earlier one's. With `pricing`, the
