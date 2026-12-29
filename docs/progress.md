@@ -1,6 +1,6 @@
 # Palier: Progress
 
-**Last updated:** 8 December 2026 (Dependabot alerts #30–#34 closed D155's way: `cross-spawn` and `minimatch` refreshed, `@lhci/cli`'s `chrome-launcher` overridden to 1.x so `glob` 7 leaves, D277's `basic-ftp` override removed, D280; next, D206's bank budget)
+**Last updated:** 28 December 2026 (the two open nightly issues: a green nightly now closes its own issue, and the smoke names a spent quota, D281; #91 waits on the smoke key's credit, the human's; next, D206's bank budget)
 **Current phase:** **1.0 is reached** (24 October 2026, D253): the human passed Gate O and Gate M and read bank v4 with no
 disagreement, so Phases 6 and 7 are complete. After 1.0, reading's library articles are built (D254), and D206's bank
 budget is next. Phase 3's product pilot still runs (Gate E, D97), and Phase 8, the English mirror, is the plan's next
@@ -108,6 +108,7 @@ Task states: `[ ]` not started · `[~]` in flight · `[x]` done and verified · 
 | `dougkeefe/6jrj8` | **Dependabot alerts #28 and #29**: `minimatch` 10.2.6 and `basic-ftp` 6.2.3, dev-only, closed D155's way: `typescript-eslint` 8.73.0, the `basic-ftp` override raised to ^6.2.4, and Stryker's `minimatch` overridden to ^11.0.1 (D277). | 18 November 2026 |
 | `dougkeefe/github-prs-review` | **The four open PRs cleared.** Dependabot's group #125 rebuilt locally with #121's `jsdom` 31 folded in: one `@types/node`, 22.20.7, where #125's lockfile held 26.6.11 too (D278). **`postgres` 4**, #120, taken after a run against a real Postgres, which no CI lane has (D279). #126, December's item statistics, reopened for CI (D274) and merged. | 8 December 2026 |
 | `dougkeefe/wguu1` | **Dependabot alerts #30–#34**, dev-only: `cross-spawn` 7.0.6 and `minimatch` 11.0.8 refreshed within their parents' ranges, `@lhci/cli`'s `chrome-launcher` overridden to ^1.2.3 so `rimraf` 3 and `glob` 7 leave the tree, and D277's `basic-ftp` override removed, its *revisit when* met (D280). | 8 December 2026 |
+| `dougkeefe/github-issues-review` | **The two open nightly issues**, #117 and #91: each nightly job closes its own issue when it passes again, and the live smoke says when a 429 is a spent quota (D281). | 28 December 2026 |
 
 *(Merged rows are removed: this table tracks current work, and the session log is the permanent record. The rows
 removed up to 24 October 2026, the last of them the reading articles (#100), are listed in
@@ -635,36 +636,7 @@ full.
 - **D268** — every component has a unit test beside it, held by a ratchet; `apps/web`'s component tests may run in jsdom · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d268--every-component-has-a-unit-test-beside-it-held-by-a-ratchet-appswebs-component-tests-may-run-in-jsdom)
 - **D269** — onboarding is a focused, illustrated card flow: Coco on every card, a welcome and a ready card in place of the direction and placement questions, and no assessment first · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d269--onboarding-is-a-focused-illustrated-card-flow-coco-on-every-card-a-welcome-and-a-ready-card-in-place-of-the-direction-and-placement-questions-and-no-assessment-first)
 - **D270** — every app page waits until onboarding is done, but for the reference pages and the translator; and onboarding asks early whether the user brings progress from a file or another device · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d270--every-app-page-waits-until-onboarding-is-done-but-for-the-reference-pages-and-the-translator-and-onboarding-asks-early-whether-the-user-brings-progress-from-a-file-or-another-device)
-
-### D271 — no "bringing your progress" step: the welcome carries the import and the pairing as two small links; every onboarding card fits a desktop screen without scrolling
-**Date:** 1 November 2026 · **Status:** accepted (human's request and design; agent's layout). Amends D270's second step
-and D269's single-column card
-
-The human asked for every onboarding card to show **without scrolling on a standard desktop screen**. They also found
-D270's second step, "New to Palier, or bringing your progress?", unnecessary: **continuing from the welcome means a new
-user**, and "I have a file I exported" and "I use Palier on another device" belong at the foot of the welcome **in small
-type**, since the users they serve pick themselves out.
-- **Six steps again**, five with a key held. `onboarding.ts`'s `restore` step and `RESTORE_CHOICES` are gone, and
-  `BRING_WAYS` is the two links. `components/onboarding/BringProgress.tsx` draws them under the welcome's way on, after
-  "Already use Palier?". Each opens `@palier/ui`'s `Dialog` holding D270's `ImportForm` or `JoinForm`, with the `devices`
-  scene, so the welcome never grows. Once a study profile has come over, the dialog offers "Go to today" or "Continue
-  setting up", which starts the questions from it. `RestoreStep` is deleted. The welcome now renders outside the
-  wizard's `<form>`, as the key step does, since the dialog's forms sit in it.
-- **The desktop layout, from 960px.** The picture moves to a column of its own beside the card. The heading and lead
-  read from the left. The page's title shares the card's top row with Back and Skip, so it costs no height of its own
-  (at every width). The focus header is slimmer, and the welcome's notes and statement are set a size smaller. With no
-  picture, the results card takes the whole width and its three staircases stand side by side. D263's "one stair per
-  row" was for a 760px column, where three across shrank the letters; at 232px each they keep their size here. **The key
-  step stands in three columns**: why (the heading, intro and disclosures), how (the video, the written steps, the
-  guide) and the key (its form and the way on), in reading order. Two columns stretched the shorter one's rows to the
-  video's height, and putting the form beside the intro would have read it before "How to get one". The step's scene is
-  hidden there, since the video is its picture.
-- **Measured** at 1920 × 960, 1440 × 800, 1280 × 720 and 1366 × 660, a 1366 × 768 laptop less the browser's chrome,
-  in both languages. The tallest card, the French target, ends at 644px. Phones are unchanged: one column.
-- **Tests whose premise changed:** D270's (`onboard`, the step counts in `key.spec.ts`, `levels.spec.ts`, journeys)
-  return to six steps, and journey 6 imports from the welcome's link. **New:** `BringProgress.test.tsx`; the wizard's
-  import from the welcome, with today offered; and a journey that, at 1366 × 660 in both languages, holds every card's
-  heading and way on in view with nothing scrolled.
+- **D271** — no "bringing your progress" step: the welcome carries the import and the pairing as two small links; every onboarding card fits a desktop screen without scrolling · accepted → [deviations-D200-D299.md](progress-archive/deviations-D200-D299.md#d271--no-bringing-your-progress-step-the-welcome-carries-the-import-and-the-pairing-as-two-small-links-every-onboarding-card-fits-a-desktop-screen-without-scrolling)
 
 ### D272 — the welcome is one line and the statement; the results' two paragraphs are one; the key's tab-only choice and the import's file chooser read as the design
 **Date:** 1 November 2026 · **Status:** accepted (human's review of D271's screens). Amends PRD §8.1's "Sync in
@@ -904,9 +876,56 @@ The human reviewed the cards and asked for each of these.
 - **Revisit when** an `@lhci/cli` release depends on `chrome-launcher` ≥ 1, or a Stryker release on `minimatch`
   ≥ 11.0.1. Either override can then go.
 
+### D281 — a green nightly closes the issue its job opened, and the smoke says when a 429 is a spent quota
+**Date:** 28 December 2026 · **Status:** accepted (human's approval of the plan). Extends D156 and D227
+
+- **Two issues were open, and neither was a fault in the product.**
+  - #117: on 11 November the runner could not resolve `azure.archive.ubuntu.com`, so `playwright install --with-deps`
+    gave up after about an hour. The job passed the next night and every night since, and the issue stayed open for
+    seven weeks.
+  - #91: opened on 21 October for one `ProviderTimeoutError`, green the next night, never closed. On 27 and 28 December
+    the smoke failed with `RateLimitError`, and D156's comment path added both to that October thread.
+- **December's 429 is probably spent prepaid credit.** The log does not carry OpenAI's reason, so this is inferred. The
+  first failure came 158 s into the calls and the second after 2 s, which is a quota running out, not a burst limit. A
+  night costs about US$0.20, and December had spent less by the 26th than November did in full, so a monthly limit
+  would probably have tripped in November. Only the human can add the credit.
+- **Each job in `nightly.yml` now ends by closing its own issue**, found by the title prefix D156 uses, with a comment
+  naming the green run. Only on `main`, and for the smoke only when it ran and passed, since a skipped smoke proves
+  nothing. An open `nightly` issue now means the lane is red now, and a new fault opens a new thread.
+- **`RateLimitError.outOfQuota`** is true only when a 429's `error.code` is `insufficient_quota`. The provider's
+  `refuse` already read the body; the flag is ours, and nothing else of the body leaves. `live-smoke.mjs` then says that
+  running again will not help and to add credit or raise the limit. Any other 429 keeps D227's line. The realtime secret
+  source still never reads a refusal's body, so its flag is always false. No screen reads the flag.
+- **`docs/deploy.md`** said US$0.15 a night and US$4.50 a month, from before the diagnostic and the translator joined the
+  smoke. It says US$0.20 and US$6, and that prepaid credit runs out apart from the monthly limit.
+- **Not taken:** retrying the browser install (the outage outlasted any retry), or a timed-out call (D99: a retry can
+  bill twice, and it happened once in ten weeks).
+
 ## Session log
 
 Newest first. One entry per session that changed something. Never edit an older entry.
+
+### 28 December 2026 — `dougkeefe/github-issues-review` (the two open nightly issues, #117 and #91; D281)
+
+Not *Next, decided*, which is unchanged (D206). The human asked for the two open GitHub issues to be reviewed and
+resolved.
+- **CI:** `nightly.yml`'s two "Close the issue on recovery" steps.
+- **Adapter:** `RateLimitError.outOfQuota`, set by the provider's `refuse`.
+- **Web:** `live-smoke.mjs`'s line for a spent quota.
+- **Docs:** D281; `docs/deploy.md`'s smoke costs and runbook; `packages/adapters/CLAUDE.md`. The rotation moved D271 to
+  `deviations-D200-D299.md`, and the oldest session entry to `sessions-2026-10.md`.
+- **Issues:** #117 closed with its cause. #91 stays open until the human adds credit and a smoke run is green.
+
+**Verified:**
+- `pnpm verify`: check-types, lint and boundaries clean; `pnpm test` **exit 1**, one test of 4,863 timed out. It is
+  `committed-bank.test.ts`'s byte-identical rerun, about 4 s of CPU against Vitest's 5 s, on a Mac at a load of 28 on 8
+  cores from another project's jobs. Nothing it reads changed here. The same suite with `--testTimeout=60000` on the
+  command line, nothing committed: exit 0, 329 files, 4,855 tests (8 todo), coverage thresholds met. CI's `pnpm verify`
+  on the pull request is the run that counts.
+- The workflow parses, and its four embedded scripts pass `node --check`. Each closing script, run over a fake
+  `github`, commented on and closed its own job's issue and left the other job's and an unrelated one alone.
+- Not run: the closing steps on GitHub, which run only on `main`; the live smoke, whose key is refused; the medium lane
+  locally, which CI runs on the pull request.
 
 ### 8 December 2026 — `dougkeefe/wguu1` (Dependabot alerts #30–#34, `cross-spawn`, `minimatch` and `glob`; D280)
 
@@ -1173,38 +1192,6 @@ button on a phone.
   the ratchet each failed on a deliberate break (above, in D268) and passed restored. Under the full suite's load three
   island tests first timed out at Testing Library's one-second wait; `dom.tsx` sets ten.
 - Not run: the `offline` project, Lighthouse and the live smoke.
-
-### 27 October 2026 — `dougkeefe/settings-shared-menu` (one settings area, a gear in the header; D264)
-
-Not *Next, decided*, which is unchanged (D206). The human asked for the settings-like screens to be one area, reached by
-a gear at the top right and a link in the footer.
-- **UI:** the `gear` glyph.
-- **Web:** `/settings` and its layout, `SettingsNav`, `SettingsLink` in the header's tools, one settings link in the
-  footer and the landing footer, the `settings` namespace and `nav.settings` in both languages, the four footer keys
-  removed; `routes.json` regenerated by `prepare-public.mjs`.
-- **Tests:** `settings-nav.test.ts`, the glyph registry, `e2e/settings.spec.ts`, `openSettings` in the e2e helpers and the
-  six specs that used the footer's links, `/settings` in the CSP pages and the titles test.
-- **Docs:** D264; D254 and the 24 October entry for the translator's explanation are archived (rule 8); PRD §7;
-  `apps/web/CLAUDE.md`.
-- **Then, for candid-ship's HIGH confidence (D265):** unit tests for the chrome and the settings area over
-  `src/__tests__/render.tsx`, the `vitest.config.mts` note and `apps/web/CLAUDE.md`'s gates; D255 archived (rule 8).
-
-**Verified:**
-- `pnpm verify` exit 0: check-types, lint and boundaries clean; `pnpm test` passed 292 files, 4,701 tests (8 todo).
-- The hermetic chromium project, with the warmup, through a temporary, uncommitted config on port 3456 (another
-  project's dev server held 3000): `settings`, `key`, `journeys`, `key-leak`, `sync`, `content`, `levels` and `smoke`,
-  60 of 60.
-- After `pnpm --filter @palier/web build`, the `offline` project's `csp-production.spec.ts`, `/settings` in both
-  locales included: 7 of 7, zero violations.
-- On the production build in Chrome at 1280px and 390px: the gear rightmost and a white pill inside the area, the
-  overview's cards, the menu on `/fr/settings/key`, and the footer's one link. **Found, not caused here:** at 390px
-  `/fr/settings/key` and `/fr/settings/data` are 10–14px wider than the screen. Their French content widens the section,
-  and the overflow is the same with the menu removed from the page. Left for its own fix.
-- For D265: `pnpm verify` exit 0, 299 files and 4,728 tests (8 todo), the 27 new tests among them. **Proven to bite:**
-  with the gear removed from `Header` and the footer's link pointed at `/settings/data`, four of the six header and
-  footer tests failed; restored, they passed. The landing footer's journey (`settings.spec.ts`) and `smoke.spec.ts`
-  passed, 19 of 19, through the same temporary config.
-- Not run: the rest of the `offline` project, Lighthouse and the live smoke.
 
 Older entries, newest first: [October 2026](progress-archive/sessions-2026-10.md) ·
 [September 2026](progress-archive/sessions-2026-09.md).

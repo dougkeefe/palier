@@ -414,6 +414,18 @@ describe("openAiProvider", () => {
     await expect(reviewWith(errorResponse(429))).rejects.toBeInstanceOf(RateLimitError);
   });
 
+  it.each([
+    ["is out of quota when OpenAI's code says so", JSON.stringify({ error: { code: "insufficient_quota" } }), true],
+    ["is not out of quota on a burst limit", JSON.stringify({ error: { code: "rate_limit_exceeded" } }), false],
+    ["is not out of quota when the body names no error", JSON.stringify({ error: null }), false],
+    ["is not out of quota when the body is JSON null", "null", false],
+    ["is not out of quota when the body is not JSON", "<html>Too many requests</html>", false],
+  ])("a 429 %s (D281)", async (_what, body, outOfQuota) => {
+    const refused: FetchLike = () =>
+      Promise.resolve({ ok: false, status: 429, json: () => Promise.resolve({}), text: () => Promise.resolve(body) });
+    await expect(reviewWith(refused)).rejects.toMatchObject({ name: "RateLimitError", outOfQuota });
+  });
+
   it("translates any other non-2xx to ProviderRequestError", async () => {
     await expect(reviewWith(errorResponse(500))).rejects.toBeInstanceOf(ProviderRequestError);
   });

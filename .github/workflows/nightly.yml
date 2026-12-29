@@ -69,6 +69,25 @@ jobs:
               });
             }
 
+      # The other half of D156's one issue per failing job: a green run on main closes it, so an open
+      # nightly issue always means the lane is red now (progress.md D281).
+      - name: Close the issue on recovery
+        if: success() && github.ref == 'refs/heads/main'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const prefix = 'Nightly lane failed';
+            const sha = context.sha.slice(0, 7);
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'nightly',
+            });
+            for (const issue of open.filter((candidate) => candidate.title.startsWith(prefix))) {
+              const target = { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number };
+              await github.rest.issues.createComment({ ...target, body: `Passed on ${sha}. Run: ${run}` });
+              await github.rest.issues.update({ ...target, state: 'closed', state_reason: 'completed' });
+            }
+
   live-smoke:
     # The nightly live smoke (Phase 4 CI gate, progress.md D112): one real key check, three set
     # drafts, five reviews and two writing assessments through the adapter, measuring the tokens
@@ -142,4 +161,24 @@ jobs:
                 body: `${cause} Run: ${run}`,
                 labels: ['nightly'],
               });
+            }
+
+      # The other half of D156's one issue per failing job: a green run on main closes it, so an open
+      # nightly issue always means the lane is red now (progress.md D281). A smoke skipped for want
+      # of a key proves nothing, so it closes nothing.
+      - name: Close the issue on recovery
+        if: success() && steps.smoke.outcome == 'success' && github.ref == 'refs/heads/main'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const prefix = 'Nightly live smoke failed';
+            const sha = context.sha.slice(0, 7);
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'nightly',
+            });
+            for (const issue of open.filter((candidate) => candidate.title.startsWith(prefix))) {
+              const target = { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number };
+              await github.rest.issues.createComment({ ...target, body: `Passed on ${sha}. Run: ${run}` });
+              await github.rest.issues.update({ ...target, state: 'closed', state_reason: 'completed' });
             }

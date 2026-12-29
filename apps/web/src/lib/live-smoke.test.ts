@@ -74,6 +74,8 @@ type Options = {
   listed?: readonly string[];
   malformedFirstReview?: boolean;
   status?: number;
+  /** The `error.code` a refusal by `status` carries. */
+  errorCode?: string;
   htmlError?: boolean;
   /** OpenAI refuses the key itself, on the first call, as it does a revoked or deleted one. */
   keyRefused?: boolean;
@@ -86,6 +88,7 @@ const network = ({
   listed = [...Object.values(MODELS), ...Object.values(ORAL), ...Object.values(STUDIO)],
   malformedFirstReview = false,
   status = 200,
+  errorCode = "rate_limit_exceeded",
   htmlError = false,
   keyRefused = false,
   refusedReports = 0,
@@ -106,7 +109,7 @@ const network = ({
     if (htmlError) {
       return Promise.resolve({ ok: false, status: 502, json: () => Promise.reject(new SyntaxError("html")), text: () => Promise.resolve("<html>Bad gateway</html>") });
     }
-    if (status !== 200) return Promise.resolve(reply(status, { error: { code: "rate_limit_exceeded" } }));
+    if (status !== 200) return Promise.resolve(reply(status, { error: { code: errorCode } }));
     if (init.body instanceof FormData) {
       // A transcription (D117): the clip is the speech this network voiced.
       return Promise.resolve(reply(200, { text: "Bonjour. Pouvez-vous me décrire votre poste ?", usage: { type: "duration", seconds: 5 } }));
@@ -485,6 +488,17 @@ describe("live-smoke.mjs", () => {
     const c = capture();
     expect(await main({ argv: [], env: { OPENAI_API_KEY: KEY }, fetchImpl: network({ status: 429 }).fetchImpl, ...c.io })).toBe(1);
     expect(c.err.join("\n")).toContain("Check its monthly limit on OpenAI");
+  });
+
+  it("tells the operator to add credit, not to run again, when OpenAI says the quota is spent", async () => {
+    const c = capture();
+    const { fetchImpl } = network({ status: 429, errorCode: "insufficient_quota" });
+    expect(await main({ argv: [], env: { OPENAI_API_KEY: KEY }, fetchImpl, ...c.io })).toBe(1);
+    const printed = c.err.join("\n");
+    expect(printed).toContain("running again will not help");
+    expect(printed).toContain("Add credit to the account");
+    expect(printed).not.toContain("rate-limited");
+    expect(printed).not.toContain(KEY);
   });
 
   it("adds no operator hint to a failure that is not the key's", async () => {

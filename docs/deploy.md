@@ -22,7 +22,7 @@ sync as unavailable (ADR 21, `architecture.md` §11).
 | `RATE_LIMIT_SALT` | 32 random bytes as hex (`openssl rand -hex 32`). It keys the per-IP rate-limit HMAC. Without it each serverless instance picks its own salt, and the limits stop holding across instances. **A production deployment with `DATABASE_URL` and no salt now fails at its migrate step** (`progress.md` D137), before any migration runs | Vercel, Production (and Preview, if a preview ever gets a database) |
 | `PALIER_SITE_URL` | **Optional.** The public origin, for production `https://www.palier.study` (the apex `palier.study` redirects to it; `progress.md` D238), for `robots.txt`, the sitemap and every page's canonical and `hreflang` links (`progress.md` D199). Without it the origin is Vercel's own `VERCEL_PROJECT_PRODUCTION_URL`, which follows the project's production domain, so pointing a domain at the project needs no change. `robots.txt` and the sitemap are built once, so it must be set **for the build** | Vercel, Production |
 | `TELEMETRY_DATABASE_URL` | A **read-only** connection string to the same database, for the monthly item-statistics job (`progress.md` D94). It only ever runs `select … from telemetry_events`. Without it, the workflow skips with a notice | GitHub → Settings → Secrets and variables → Actions |
-| `OPENAI_SMOKE_KEY` | An OpenAI key **of its own**, with a small monthly limit, for the nightly live smoke (`progress.md` D112). Each run spends about US$0.15, so about US$4.50 a month at one run a night. Without it, the job skips with a notice | GitHub → Settings → Secrets and variables → Actions |
+| `OPENAI_SMOKE_KEY` | An OpenAI key **of its own**, with a small monthly limit, for the nightly live smoke (`progress.md` D112). Each run spends about US$0.20, so about US$6 a month at one run a night. Without it, the job skips with a notice | GitHub → Settings → Secrets and variables → Actions |
 | `RETENTION_DATABASE_URL` | **The same pooled connection string as Production's `DATABASE_URL`**, for the daily retention job (`progress.md` D138). The app's role already owns the tables, so it can delete and read the database's size. Actions cannot read Vercel's environment, so the string is pasted here too. Without it, the workflow skips with a notice | GitHub → Settings → Secrets and variables → Actions |
 | `PLAN_STORAGE_MB` | The database plan's storage in MiB (Neon's free tier: `512`), which the retention job's storage alert reads (D139). A **variable**, not a secret. Without it, the job still deletes and says it checked no alert | GitHub → Settings → Secrets and variables → Actions → Variables |
 
@@ -189,13 +189,19 @@ real adapter. It writes the measured tokens and the `pricing.json`
 `features` block to the run's summary. A failed call, or a model in `apps/web/src/lib/ai-models.json` that
 OpenAI no longer lists, fails the job and opens an issue. It never prints the key.
 
-1. On OpenAI, make a key of its own with a monthly limit of **US$10**. A month of nightly runs is about US$4.50, and
-   the headroom covers runs by hand and a prompt that starts retrying. A limit hit near month end fails every call
-   with a 429 and opens a misleading issue each night.
+1. On OpenAI, make a key of its own with a monthly limit of **US$10**. A month of nightly runs is about US$6, and
+   the headroom covers runs by hand and a prompt that starts retrying. **The account's prepaid credit is a separate
+   limit**: it does not reset at month end, so keep a few months of runs on it, or turn on automatic top-up.
 2. Add it as the `OPENAI_SMOKE_KEY` Actions secret, then run the nightly workflow by hand once.
 
 When the run summary says OpenAI refused the key (`InvalidApiKeyError`), the key was revoked or deleted: make a new
 one and replace the secret (step 2). The code is not at fault, and nothing else will turn the job green (D227).
+
+When it says the key's quota is spent, the account is out of credit or the key is at its monthly limit: check the
+credit balance first, then the limit. The secret stays as it is. When it says only that the key is out of quota or
+rate-limited, OpenAI gave no such reason, and the next night may pass by itself (D281).
+
+A green nightly on `main` closes the issue its job opened, so an open `nightly` issue means the lane is red now (D281).
 
 **Re-record the fixtures** when a prompt changes (bump `PROMPT_VERSION` in
 `packages/adapters/src/openai/prompts.ts` first), or when a model id changes. From your own terminal, so the
